@@ -66,6 +66,7 @@ export const Route = createFileRoute("/api/internal/import")({
           return {
             id: stableUuid(`client:${name.toLowerCase()}`),
             name,
+            sector: text(bodyValue(row, "Sector", "Organization Type", "industry")),
             city: text(bodyValue(row, "Location", "city")),
             status: "prospect",
             source: "Google Sheets import",

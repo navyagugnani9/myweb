@@ -46,6 +46,7 @@ type CandidateRecord = {
   status: string;
   candidate_documents?: Array<{ id: string; file_name: string; storage_path: string | null }>;
 };
+type ClientRecord = { id: string; name: string; sector: string | null; city: string | null; status: string };
 
 async function internalFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   let session: { access_token: string } | null = null;
@@ -190,6 +191,7 @@ function PortalWorkspace() {
   const [databaseConfigured, setDatabaseConfigured] = useState(false);
   const [candidates, setCandidates] = useState<CandidateRecord[]>([]);
   const [cvLinks, setCvLinks] = useState<Record<string, string>>({});
+  const [clients, setClients] = useState<ClientRecord[]>([]);
 
   useEffect(() => {
     internalFetch("/api/internal/overview")
@@ -208,6 +210,12 @@ function PortalWorkspace() {
       .then((response) => response.json())
       .then((data) => setCandidates(data.candidates ?? []))
       .catch(() => setCandidates([]));
+  }, [activeModule, query]);
+
+  useEffect(() => {
+    if (activeModule !== "Clients") return;
+    internalFetch(`/api/internal/clients${query ? `?q=${encodeURIComponent(query)}` : ""}`)
+      .then((response) => response.json()).then((data) => setClients(data.clients ?? [])).catch(() => setClients([]));
   }, [activeModule, query]);
 
   const openCv = async (documentId: string) => {
@@ -333,30 +341,20 @@ function PortalWorkspace() {
                 </div>
               </div>
             </Card>
-            {candidates.length > 0 &&
+            {activeModule === "Clients" && clients.length > 0 ? (
+              <Card className="overflow-auto">
+                <table className="w-full min-w-[640px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y">{clients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{client.status}</span></td></tr>)}</tbody></table>
+              </Card>
+            ) : candidates.length > 0 &&
             (activeModule === "Candidates" || activeModule === "CV Library") ? (
               <Card className="overflow-hidden">
-                <div className="divide-y">
+                <div className="overflow-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Candidate</th><th className="px-5 py-3">Role</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">CV</th></tr></thead><tbody className="divide-y">
                   {candidates.map((candidate) => (
-                    <div
+                    <tr
                       key={candidate.id}
-                      className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between"
+                      className="hover:bg-muted/30"
                     >
-                      <div>
-                        <p className="font-semibold text-foreground">{candidate.full_name}</p>
-                        <p className="mt-1 text-sm text-body">
-                          {candidate.current_title || "Role not added"}
-                          {candidate.location ? ` · ${candidate.location}` : ""}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <span className="rounded-full bg-teal/10 px-2.5 py-1 text-teal">
-                          {candidate.status}
-                        </span>
-                        <span>
-                          {candidate.candidate_documents?.length ?? 0} CV/document
-                          {candidate.candidate_documents?.length === 1 ? "" : "s"}
-                        </span>
+                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
                         {candidate.candidate_documents?.[0] && (
                           <Button
                             variant="outline"
@@ -366,10 +364,10 @@ function PortalWorkspace() {
                             Open CV
                           </Button>
                         )}
-                      </div>
-                    </div>
+                      </td>
+                    </tr>
                   ))}
-                </div>
+                </tbody></table></div>
               </Card>
             ) : (
               <Card className="border-dashed p-8 text-center md:p-12">
