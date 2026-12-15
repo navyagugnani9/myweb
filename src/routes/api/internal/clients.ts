@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/internal/clients")({
       PATCH: async ({ request }) => {
         if (!(await isAuthenticated(request))) return Response.json({ error: "Not authenticated" }, { status: 401 });
         const body = (await request.json()) as { id?: string; status?: string };
-        const allowed = new Set(["prospect", "active", "paused", "closed"]);
+        const allowed = new Set(["prospect", "active", "paused", "closed", "not_converted"]);
         if (!body.id || !body.status || !allowed.has(body.status)) return Response.json({ error: "Client and valid status are required" }, { status: 400 });
         const { data, error } = await supabaseAdmin.from("clients" as never).update({ status: body.status, updated_at: new Date().toISOString() } as never).eq("id", body.id).select("id, name, sector, city, salary_range, status").single();
         if (error) return Response.json({ error: "Client could not be updated" }, { status: 500 });
