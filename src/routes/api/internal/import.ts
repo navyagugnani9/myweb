@@ -69,7 +69,7 @@ export const Route = createFileRoute("/api/internal/import")({
             sector: text(bodyValue(row, "Sector", "Organization Type", "industry")),
             city: text(bodyValue(row, "Location", "city")),
             status: "prospect",
-            source: "Google Sheets import",
+            source: text(row.source) ?? "Google Sheets import",
             notes: JSON.stringify({ source_tabs: row.source_tabs ?? [], imported_at: new Date().toISOString(), source_row: row }),
           };
         });
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/api/internal/import")({
             source: "Google Sheets import",
             status: "new",
             review_required: true,
-            metadata: { source_tab: row.source_tab, imported_at: new Date().toISOString() },
+            metadata: { source_tab: row.source_tab, imported_at: new Date().toISOString(), ...(row.metadata ?? {}) },
           };
         });
 
