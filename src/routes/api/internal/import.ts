@@ -23,6 +23,13 @@ function bodyValue(body: Record<string, unknown>, ...keys: string[]): unknown {
   return null;
 }
 
+function dateValue(value: unknown): string | null {
+  const raw = text(value);
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
 export const Route = createFileRoute("/api/internal/import")({
   server: {
     handlers: {
@@ -53,9 +60,12 @@ export const Route = createFileRoute("/api/internal/import")({
             experience: text(bodyValue(row, "Experience (as supplied)", "Experience", "experience")),
             expertise: text(bodyValue(row, "Expertise", "expertise")),
             location: text(bodyValue(row, "City", "Preferred Location", "Preferred Locations", "location")),
+            preferred_locations: text(bodyValue(row, "Preferred Locations", "Preferred Location", "preferred_locations")),
             current_salary: text(bodyValue(row, "Current Salary (as supplied)", "Current Salary", "current_salary")),
             expected_salary: text(bodyValue(row, "Expected Salary (as supplied)", "Expected Salary", "expected_salary")),
             availability: text(bodyValue(row, "Availability (as supplied)", "Actively Looking", "availability")),
+            cv_sent_at: dateValue(bodyValue(row, "Last Outreach Found", "CV Sent Date", "cv_sent_at")),
+            last_received_at: dateValue(bodyValue(row, "Last Received", "last_received_at")),
             source: text(bodyValue(row, "source", "Source Email")) ?? "Google Sheets import",
             notes: JSON.stringify({ source_tabs: row.source_tabs ?? [], imported_at: new Date().toISOString() }),
           };

@@ -42,7 +42,12 @@ type CandidateRecord = {
   id: string;
   full_name: string;
   current_title: string | null;
+  current_organisation: string | null;
+  experience: string | null;
   location: string | null;
+  preferred_locations: string | null;
+  cv_sent_at: string | null;
+  last_received_at: string | null;
   status: string;
   candidate_documents?: Array<{ id: string; file_name: string; storage_path: string | null }>;
 };
@@ -192,6 +197,7 @@ function PortalWorkspace() {
   const [candidates, setCandidates] = useState<CandidateRecord[]>([]);
   const [cvLinks, setCvLinks] = useState<Record<string, string>>({});
   const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [savingClient, setSavingClient] = useState<string | null>(null);
 
   useEffect(() => {
     internalFetch("/api/internal/overview")
@@ -231,6 +237,16 @@ function PortalWorkspace() {
     if (response.ok && data.url) {
       setCvLinks((links) => ({ ...links, [documentId]: data.url }));
       window.open(data.url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const saveClient = async (client: ClientRecord) => {
+    setSavingClient(client.id);
+    try {
+      const response = await internalFetch("/api/internal/clients", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: client.id, status: client.status }) });
+      if (!response.ok) throw new Error("update failed");
+    } finally {
+      setSavingClient(null);
     }
   };
 
@@ -343,18 +359,18 @@ function PortalWorkspace() {
             </Card>
             {activeModule === "Clients" && clients.length > 0 ? (
               <Card className="overflow-auto">
-                <table className="w-full min-w-[640px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y">{clients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{client.status}</span></td></tr>)}</tbody></table>
+                <table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status / stage</th><th className="px-5 py-3">Action</th></tr></thead><tbody className="divide-y">{clients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4"><select aria-label={`Status for ${client.name}`} value={client.status} onChange={(event) => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: event.target.value } : row))} className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm"><option value="prospect">Prospect</option><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option></select></td><td className="px-5 py-4"><Button size="sm" variant="outline" onClick={() => saveClient(client)} disabled={savingClient === client.id}>{savingClient === client.id ? "Saving…" : "Save"}</Button></td></tr>)}</tbody></table>
               </Card>
             ) : candidates.length > 0 &&
             (activeModule === "Candidates" || activeModule === "CV Library") ? (
               <Card className="overflow-hidden">
-                <div className="overflow-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Candidate</th><th className="px-5 py-3">Role</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">CV</th></tr></thead><tbody className="divide-y">
+                <div className="overflow-auto"><table className="w-full min-w-[1180px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Candidate</th><th className="px-5 py-3">Role / organisation</th><th className="px-5 py-3">Experience</th><th className="px-5 py-3">Location / preference</th><th className="px-5 py-3">CV sent</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">CV</th></tr></thead><tbody className="divide-y">
                   {candidates.map((candidate) => (
                     <tr
                       key={candidate.id}
                       className="hover:bg-muted/30"
                     >
-                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
+                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}<br /><span className="text-xs text-muted-foreground">{candidate.current_organisation || "Organisation not added"}</span></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}<br /><span className="text-xs text-muted-foreground">Pref: {candidate.preferred_locations || "—"}</span></td><td className="px-5 py-4">{candidate.cv_sent_at ? new Date(candidate.cv_sent_at).toLocaleDateString("en-IN") : "Not recorded"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
                         {candidate.candidate_documents?.[0] && (
                           <Button
                             variant="outline"

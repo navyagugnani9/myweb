@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/internal/candidates")({
         let builder = supabaseAdmin
           .from("candidates" as never)
           .select(
-            "id, full_name, current_title, location, status, source, candidate_documents(id, file_name, storage_path)",
+            "id, full_name, current_title, current_organisation, experience, location, preferred_locations, cv_sent_at, last_received_at, status, source, candidate_documents(id, file_name, storage_path, drive_url)",
           )
           .order("created_at", { ascending: false })
           .limit(50);
