@@ -23,6 +23,8 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as TeamCandidateSearchRouteImport } from './routes/team/candidate-search'
 import { Route as ApiInternalCandidateDocumentRouteImport } from './routes/api/internal/candidate-document'
 import { Route as ApiInternalCandidatesRouteImport } from './routes/api/internal/candidates'
+import { Route as ApiInternalClientsRouteImport } from './routes/api/internal/clients'
+import { Route as ApiInternalImportRouteImport } from './routes/api/internal/import'
 import { Route as ApiInternalOverviewRouteImport } from './routes/api/internal/overview'
 import { Route as ApiPublicFormSubmissionRouteImport } from './routes/api/public/form-submission'
 import { Route as ApiTeamCandidateSearchRouteImport } from './routes/api/team/candidate-search'
@@ -105,6 +107,16 @@ const ApiInternalCandidatesRoute = ApiInternalCandidatesRouteImport.update({
   path: '/api/internal/candidates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInternalClientsRoute = ApiInternalClientsRouteImport.update({
+  id: '/api/internal/clients',
+  path: '/api/internal/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInternalImportRoute = ApiInternalImportRouteImport.update({
+  id: '/api/internal/import',
+  path: '/api/internal/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalOverviewRoute = ApiInternalOverviewRouteImport.update({
   id: '/api/internal/overview',
   path: '/api/internal/overview',
@@ -174,6 +186,8 @@ export interface FileRoutesByFullPath {
   '/team/candidate-search': typeof TeamCandidateSearchRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/clients': typeof ApiInternalClientsRoute
+  '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -200,6 +214,8 @@ export interface FileRoutesByTo {
   '/team/candidate-search': typeof TeamCandidateSearchRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/clients': typeof ApiInternalClientsRoute
+  '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -227,6 +243,8 @@ export interface FileRoutesById {
   '/team/candidate-search': typeof TeamCandidateSearchRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/clients': typeof ApiInternalClientsRoute
+  '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -255,6 +273,8 @@ export interface FileRouteTypes {
     | '/team/candidate-search'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
+    | '/api/internal/clients'
+    | '/api/internal/import'
     | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -281,6 +301,8 @@ export interface FileRouteTypes {
     | '/team/candidate-search'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
+    | '/api/internal/clients'
+    | '/api/internal/import'
     | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -307,6 +329,8 @@ export interface FileRouteTypes {
     | '/team/candidate-search'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
+    | '/api/internal/clients'
+    | '/api/internal/import'
     | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -334,6 +358,8 @@ export interface RootRouteChildren {
   TeamCandidateSearchRoute: typeof TeamCandidateSearchRoute
   ApiInternalCandidateDocumentRoute: typeof ApiInternalCandidateDocumentRoute
   ApiInternalCandidatesRoute: typeof ApiInternalCandidatesRoute
+  ApiInternalClientsRoute: typeof ApiInternalClientsRoute
+  ApiInternalImportRoute: typeof ApiInternalImportRoute
   ApiInternalOverviewRoute: typeof ApiInternalOverviewRoute
   ApiPublicFormSubmissionRoute: typeof ApiPublicFormSubmissionRoute
   ApiTeamCandidateSearchRoute: typeof ApiTeamCandidateSearchRoute
@@ -446,6 +472,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInternalCandidatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/clients': {
+      id: '/api/internal/clients'
+      path: '/api/internal/clients'
+      fullPath: '/api/internal/clients'
+      preLoaderRoute: typeof ApiInternalClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/internal/import': {
+      id: '/api/internal/import'
+      path: '/api/internal/import'
+      fullPath: '/api/internal/import'
+      preLoaderRoute: typeof ApiInternalImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/overview': {
       id: '/api/internal/overview'
       path: '/api/internal/overview'
@@ -534,6 +574,8 @@ const rootRouteChildren: RootRouteChildren = {
   TeamCandidateSearchRoute: TeamCandidateSearchRoute,
   ApiInternalCandidateDocumentRoute: ApiInternalCandidateDocumentRoute,
   ApiInternalCandidatesRoute: ApiInternalCandidatesRoute,
+  ApiInternalClientsRoute: ApiInternalClientsRoute,
+  ApiInternalImportRoute: ApiInternalImportRoute,
   ApiInternalOverviewRoute: ApiInternalOverviewRoute,
   ApiPublicFormSubmissionRoute: ApiPublicFormSubmissionRoute,
   ApiTeamCandidateSearchRoute: ApiTeamCandidateSearchRoute,
