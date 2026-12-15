@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 type CandidateInput = Record<string, unknown> & { source_tabs?: string[] };
 type ClientInput = Record<string, unknown> & { source_tabs?: string[] };
 type EnquiryInput = Record<string, unknown>;
+type DocumentInput = Record<string, unknown>;
 
 function text(value: unknown): string | null {
   const result = String(value ?? "").trim();
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/api/internal/import")({
           candidates?: CandidateInput[];
           clients?: ClientInput[];
           enquiries?: EnquiryInput[];
+          documents?: DocumentInput[];
         };
 
         const candidates = (payload.candidates ?? []).map((row) => {
@@ -90,6 +92,25 @@ export const Route = createFileRoute("/api/internal/import")({
           };
         });
 
+        const documents = (payload.documents ?? []).map((row) => {
+          const candidateKey = text(bodyValue(row, "candidate_key", "external_id", "email", "name"));
+          const driveFileId = text(bodyValue(row, "drive_file_id", "file_id"));
+          const fileName = text(bodyValue(row, "file_name", "name")) ?? "CV";
+          if (!candidateKey || !driveFileId) return null;
+          return {
+            id: stableUuid(`document:${driveFileId}`),
+            candidate_id: stableUuid(`candidate:${candidateKey}`),
+            document_type: "cv",
+            file_name: fileName,
+            drive_file_id: driveFileId,
+            drive_url: text(bodyValue(row, "drive_url", "url")),
+            storage_path: null,
+            mime_type: text(bodyValue(row, "mime_type", "mimeType")),
+            source: "Google Drive import",
+            is_current: true,
+          };
+        }).filter(Boolean);
+
         const errors: string[] = [];
         if (candidates.length) {
           const { error } = await supabaseAdmin.from("candidates").upsert(candidates, { onConflict: "id" });
@@ -103,9 +124,13 @@ export const Route = createFileRoute("/api/internal/import")({
           const { error } = await supabaseAdmin.from("enquiries").upsert(enquiries, { onConflict: "id" });
           if (error) errors.push(`enquiries: ${error.message}`);
         }
+        if (documents.length) {
+          const { error } = await supabaseAdmin.from("candidate_documents").upsert(documents, { onConflict: "id" });
+          if (error) errors.push(`documents: ${error.message}`);
+        }
 
         if (errors.length) return Response.json({ error: errors }, { status: 500 });
-        return Response.json({ imported: { candidates: candidates.length, clients: clients.length, enquiries: enquiries.length } });
+        return Response.json({ imported: { candidates: candidates.length, clients: clients.length, enquiries: enquiries.length, documents: documents.length } });
       },
     },
   },
