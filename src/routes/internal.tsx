@@ -305,6 +305,10 @@ function PortalWorkspace() {
 
   return (
     <section className="min-h-[calc(100vh-8rem)] bg-surface py-8 md:py-12">
+      <style>{`
+        section table { width: 100% !important; min-width: 0 !important; table-layout: fixed; }
+        section th, section td { overflow-wrap: anywhere; word-break: break-word; }
+      `}</style>
       <div className="container-prose">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
