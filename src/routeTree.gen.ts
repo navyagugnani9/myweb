@@ -9,60 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ServicesRouteImport } from './routes/services'
-import { Route as OpeningsRouteImport } from './routes/openings'
-import { Route as ForEmployersRouteImport } from './routes/for-employers'
-import { Route as ForCandidatesRouteImport } from './routes/for-candidates'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TeamCandidateSearchRouteImport } from './routes/team/candidate-search'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ForCandidatesRouteImport } from './routes/for-candidates'
+import { Route as ForEmployersRouteImport } from './routes/for-employers'
+import { Route as InternalRouteImport } from './routes/internal'
+import { Route as OpeningsRouteImport } from './routes/openings'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
-import { Route as ApiTeamSessionRouteImport } from './routes/api/team/session'
-import { Route as ApiTeamLogoutRouteImport } from './routes/api/team/logout'
-import { Route as ApiTeamLoginRouteImport } from './routes/api/team/login'
-import { Route as ApiTeamCandidateSearchRouteImport } from './routes/api/team/candidate-search'
+import { Route as TeamCandidateSearchRouteImport } from './routes/team/candidate-search'
+import { Route as ApiInternalCandidateDocumentRouteImport } from './routes/api/internal/candidate-document'
+import { Route as ApiInternalCandidatesRouteImport } from './routes/api/internal/candidates'
+import { Route as ApiInternalOverviewRouteImport } from './routes/api/internal/overview'
 import { Route as ApiPublicFormSubmissionRouteImport } from './routes/api/public/form-submission'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiTeamCandidateSearchRouteImport } from './routes/api/team/candidate-search'
+import { Route as ApiTeamLoginRouteImport } from './routes/api/team/login'
+import { Route as ApiTeamLogoutRouteImport } from './routes/api/team/logout'
+import { Route as ApiTeamSessionRouteImport } from './routes/api/team/session'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OpeningsRoute = OpeningsRouteImport.update({
-  id: '/openings',
-  path: '/openings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForEmployersRoute = ForEmployersRouteImport.update({
-  id: '/for-employers',
-  path: '/for-employers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForCandidatesRoute = ForCandidatesRouteImport.update({
-  id: '/for-candidates',
-  path: '/for-candidates',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -70,14 +44,44 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamCandidateSearchRoute = TeamCandidateSearchRouteImport.update({
-  id: '/team/candidate-search',
-  path: '/team/candidate-search',
+const ForCandidatesRoute = ForCandidatesRouteImport.update({
+  id: '/for-candidates',
+  path: '/for-candidates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForEmployersRoute = ForEmployersRouteImport.update({
+  id: '/for-employers',
+  path: '/for-employers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternalRoute = InternalRouteImport.update({
+  id: '/internal',
+  path: '/internal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpeningsRoute = OpeningsRouteImport.update({
+  id: '/openings',
+  path: '/openings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
@@ -85,29 +89,25 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
+const TeamCandidateSearchRoute = TeamCandidateSearchRouteImport.update({
+  id: '/team/candidate-search',
+  path: '/team/candidate-search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTeamSessionRoute = ApiTeamSessionRouteImport.update({
-  id: '/api/team/session',
-  path: '/api/team/session',
+const ApiInternalCandidateDocumentRoute =
+  ApiInternalCandidateDocumentRouteImport.update({
+    id: '/api/internal/candidate-document',
+    path: '/api/internal/candidate-document',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInternalCandidatesRoute = ApiInternalCandidatesRouteImport.update({
+  id: '/api/internal/candidates',
+  path: '/api/internal/candidates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTeamLogoutRoute = ApiTeamLogoutRouteImport.update({
-  id: '/api/team/logout',
-  path: '/api/team/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTeamLoginRoute = ApiTeamLoginRouteImport.update({
-  id: '/api/team/login',
-  path: '/api/team/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTeamCandidateSearchRoute = ApiTeamCandidateSearchRouteImport.update({
-  id: '/api/team/candidate-search',
-  path: '/api/team/candidate-search',
+const ApiInternalOverviewRoute = ApiInternalOverviewRouteImport.update({
+  id: '/api/internal/overview',
+  path: '/api/internal/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFormSubmissionRoute = ApiPublicFormSubmissionRouteImport.update({
@@ -115,10 +115,35 @@ const ApiPublicFormSubmissionRoute = ApiPublicFormSubmissionRouteImport.update({
   path: '/api/public/form-submission',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
+const ApiTeamCandidateSearchRoute = ApiTeamCandidateSearchRouteImport.update({
+  id: '/api/team/candidate-search',
+  path: '/api/team/candidate-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamLoginRoute = ApiTeamLoginRouteImport.update({
+  id: '/api/team/login',
+  path: '/api/team/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamLogoutRoute = ApiTeamLogoutRouteImport.update({
+  id: '/api/team/logout',
+  path: '/api/team/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamSessionRoute = ApiTeamSessionRouteImport.update({
+  id: '/api/team/session',
+  path: '/api/team/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
     getParentRoute: () => rootRouteImport,
   } as any)
 const LovableEmailTransactionalPreviewRoute =
@@ -127,10 +152,10 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -140,12 +165,16 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/for-candidates': typeof ForCandidatesRoute
   '/for-employers': typeof ForEmployersRoute
+  '/internal': typeof InternalRoute
   '/openings': typeof OpeningsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
+  '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -162,12 +191,16 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/for-candidates': typeof ForCandidatesRoute
   '/for-employers': typeof ForEmployersRoute
+  '/internal': typeof InternalRoute
   '/openings': typeof OpeningsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
+  '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -185,12 +218,16 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/for-candidates': typeof ForCandidatesRoute
   '/for-employers': typeof ForEmployersRoute
+  '/internal': typeof InternalRoute
   '/openings': typeof OpeningsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
+  '/api/internal/candidates': typeof ApiInternalCandidatesRoute
+  '/api/internal/overview': typeof ApiInternalOverviewRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -209,12 +246,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/for-candidates'
     | '/for-employers'
+    | '/internal'
     | '/openings'
     | '/services'
     | '/sitemap.xml'
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/candidate-document'
+    | '/api/internal/candidates'
+    | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -231,12 +272,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/for-candidates'
     | '/for-employers'
+    | '/internal'
     | '/openings'
     | '/services'
     | '/sitemap.xml'
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/candidate-document'
+    | '/api/internal/candidates'
+    | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -253,12 +298,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/for-candidates'
     | '/for-employers'
+    | '/internal'
     | '/openings'
     | '/services'
     | '/sitemap.xml'
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/candidate-document'
+    | '/api/internal/candidates'
+    | '/api/internal/overview'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -276,12 +325,16 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ForCandidatesRoute: typeof ForCandidatesRoute
   ForEmployersRoute: typeof ForEmployersRoute
+  InternalRoute: typeof InternalRoute
   OpeningsRoute: typeof OpeningsRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   TeamCandidateSearchRoute: typeof TeamCandidateSearchRoute
+  ApiInternalCandidateDocumentRoute: typeof ApiInternalCandidateDocumentRoute
+  ApiInternalCandidatesRoute: typeof ApiInternalCandidatesRoute
+  ApiInternalOverviewRoute: typeof ApiInternalOverviewRoute
   ApiPublicFormSubmissionRoute: typeof ApiPublicFormSubmissionRoute
   ApiTeamCandidateSearchRoute: typeof ApiTeamCandidateSearchRoute
   ApiTeamLoginRoute: typeof ApiTeamLoginRoute
@@ -295,53 +348,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/openings': {
-      id: '/openings'
-      path: '/openings'
-      fullPath: '/openings'
-      preLoaderRoute: typeof OpeningsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-employers': {
-      id: '/for-employers'
-      path: '/for-employers'
-      fullPath: '/for-employers'
-      preLoaderRoute: typeof ForEmployersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-candidates': {
-      id: '/for-candidates'
-      path: '/for-candidates'
-      fullPath: '/for-candidates'
-      preLoaderRoute: typeof ForCandidatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -351,18 +362,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/team/candidate-search': {
-      id: '/team/candidate-search'
-      path: '/team/candidate-search'
-      fullPath: '/team/candidate-search'
-      preLoaderRoute: typeof TeamCandidateSearchRouteImport
+    '/for-candidates': {
+      id: '/for-candidates'
+      path: '/for-candidates'
+      fullPath: '/for-candidates'
+      preLoaderRoute: typeof ForCandidatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-employers': {
+      id: '/for-employers'
+      path: '/for-employers'
+      fullPath: '/for-employers'
+      preLoaderRoute: typeof ForEmployersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/internal': {
+      id: '/internal'
+      path: '/internal'
+      fullPath: '/internal'
+      preLoaderRoute: typeof InternalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/openings': {
+      id: '/openings'
+      path: '/openings'
+      fullPath: '/openings'
+      preLoaderRoute: typeof OpeningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
@@ -372,39 +425,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+    '/team/candidate-search': {
+      id: '/team/candidate-search'
+      path: '/team/candidate-search'
+      fullPath: '/team/candidate-search'
+      preLoaderRoute: typeof TeamCandidateSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/team/session': {
-      id: '/api/team/session'
-      path: '/api/team/session'
-      fullPath: '/api/team/session'
-      preLoaderRoute: typeof ApiTeamSessionRouteImport
+    '/api/internal/candidate-document': {
+      id: '/api/internal/candidate-document'
+      path: '/api/internal/candidate-document'
+      fullPath: '/api/internal/candidate-document'
+      preLoaderRoute: typeof ApiInternalCandidateDocumentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/team/logout': {
-      id: '/api/team/logout'
-      path: '/api/team/logout'
-      fullPath: '/api/team/logout'
-      preLoaderRoute: typeof ApiTeamLogoutRouteImport
+    '/api/internal/candidates': {
+      id: '/api/internal/candidates'
+      path: '/api/internal/candidates'
+      fullPath: '/api/internal/candidates'
+      preLoaderRoute: typeof ApiInternalCandidatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/team/login': {
-      id: '/api/team/login'
-      path: '/api/team/login'
-      fullPath: '/api/team/login'
-      preLoaderRoute: typeof ApiTeamLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/team/candidate-search': {
-      id: '/api/team/candidate-search'
-      path: '/api/team/candidate-search'
-      fullPath: '/api/team/candidate-search'
-      preLoaderRoute: typeof ApiTeamCandidateSearchRouteImport
+    '/api/internal/overview': {
+      id: '/api/internal/overview'
+      path: '/api/internal/overview'
+      fullPath: '/api/internal/overview'
+      preLoaderRoute: typeof ApiInternalOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/form-submission': {
@@ -414,11 +460,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFormSubmissionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
+    '/api/team/candidate-search': {
+      id: '/api/team/candidate-search'
+      path: '/api/team/candidate-search'
+      fullPath: '/api/team/candidate-search'
+      preLoaderRoute: typeof ApiTeamCandidateSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team/login': {
+      id: '/api/team/login'
+      path: '/api/team/login'
+      fullPath: '/api/team/login'
+      preLoaderRoute: typeof ApiTeamLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team/logout': {
+      id: '/api/team/logout'
+      path: '/api/team/logout'
+      fullPath: '/api/team/logout'
+      preLoaderRoute: typeof ApiTeamLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team/session': {
+      id: '/api/team/session'
+      path: '/api/team/session'
+      fullPath: '/api/team/session'
+      preLoaderRoute: typeof ApiTeamSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/transactional/preview': {
@@ -428,11 +509,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -444,12 +525,16 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ForCandidatesRoute: ForCandidatesRoute,
   ForEmployersRoute: ForEmployersRoute,
+  InternalRoute: InternalRoute,
   OpeningsRoute: OpeningsRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   TeamCandidateSearchRoute: TeamCandidateSearchRoute,
+  ApiInternalCandidateDocumentRoute: ApiInternalCandidateDocumentRoute,
+  ApiInternalCandidatesRoute: ApiInternalCandidatesRoute,
+  ApiInternalOverviewRoute: ApiInternalOverviewRoute,
   ApiPublicFormSubmissionRoute: ApiPublicFormSubmissionRoute,
   ApiTeamCandidateSearchRoute: ApiTeamCandidateSearchRoute,
   ApiTeamLoginRoute: ApiTeamLoginRoute,

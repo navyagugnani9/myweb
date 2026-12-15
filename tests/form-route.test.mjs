@@ -72,3 +72,15 @@ test('rendered pages select responsive compressed hero images', async () => {
     assert.ok(!html.includes(`${image}.png`));
   }
 });
+
+test('internal endpoints reject unauthenticated requests and public pages carry security headers', async () => {
+  const page = await app.fetch(new Request('http://localhost/'));
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(page.headers.get('x-frame-options'), 'DENY');
+  assert.equal(page.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+
+  const overview = await app.fetch(new Request('http://localhost/api/internal/overview'));
+  assert.equal(overview.status, 401);
+  assert.deepEqual(await overview.json(), { error: 'Not authenticated' });
+});

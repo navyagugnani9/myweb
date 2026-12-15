@@ -5,6 +5,7 @@ import { deliveryKey, deliverEmail } from "@/lib/form-delivery";
 import { z } from "zod";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 import { CONFIRMATIONS, FormConfirmationEmail } from "@/lib/email-templates/form-confirmation";
+import { syncWebsiteEnquiry } from "@/lib/internal-sync.server";
 
 const SITE_NAME = "AcadHire";
 const FROM_DOMAIN = "notify.acadhire.co.in";
@@ -78,6 +79,21 @@ export const Route = createFileRoute("/api/public/form-submission")({
 
         // Stable payloads keep provider idempotency valid across retries.
         const key = deliveryKey(parsed);
+
+        try {
+          await syncWebsiteEnquiry({
+            externalId: key,
+            formType: parsed.formType,
+            fields: parsed.fields,
+            attachment: parsed.attachment,
+          });
+        } catch (error) {
+          console.error(
+            "Website enquiry sync failed",
+            error instanceof Error ? error.message : "unknown error",
+          );
+        }
+
         let receipt: string;
         try {
           receipt = await deliverEmail(

@@ -1,9 +1,16 @@
 // Lightweight shared-password gate for internal team tools — no user
 // accounts, just one secret known to AcadHire staff. Not for anything
 // beyond low-stakes internal utilities.
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const COOKIE_NAME = "team_session";
 const SALT = "acadhire-team-tool";
+
+function legacyPasswordEnabled(): boolean {
+  return (
+    process.env.ALLOW_LEGACY_TEAM_PASSWORD === "true" || !process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
 
 async function sha256Hex(input: string): Promise<string> {
   const data = new TextEncoder().encode(input);
@@ -12,6 +19,7 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 async function expectedToken(): Promise<string | null> {
+  if (!legacyPasswordEnabled()) return null;
   const password = process.env.TEAM_ACCESS_PASSWORD;
   if (!password) return null;
   return sha256Hex(`${password}:${SALT}`);
@@ -26,14 +34,31 @@ export async function checkPassword(candidate: string): Promise<boolean> {
 export async function sessionCookieHeader(): Promise<string> {
   const token = await expectedToken();
   const maxAge = 60 * 60 * 24 * 30; // 30 days
-  return `${COOKIE_NAME}=${token}; HttpOnly; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+  return `${COOKIE_NAME}=${token}; HttpOnly; Secure; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
 }
 
 export function clearCookieHeader(): string {
-  return `${COOKIE_NAME}=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax`;
+  return `${COOKIE_NAME}=; HttpOnly; Secure; Path=/; Max-Age=0; SameSite=Lax`;
 }
 
 export async function isAuthenticated(request: Request): Promise<boolean> {
+  const authorization = request.headers.get("authorization") ?? "";
+  if (authorization.startsWith("Bearer ")) {
+    const token = authorization.slice("Bearer ".length).trim();
+    if (token && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      const { data } = await supabaseAdmin.auth.getUser(token);
+      if (data.user) {
+        const { data: profile } = await supabaseAdmin
+          .from("profiles" as never)
+          .select("id")
+          .eq("id", data.user.id)
+          .eq("is_active", true)
+          .maybeSingle();
+        if (profile) return true;
+      }
+    }
+  }
+
   const expected = await expectedToken();
   if (!expected) return false;
   const cookieHeader = request.headers.get("cookie") ?? "";

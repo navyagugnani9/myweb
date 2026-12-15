@@ -1,0 +1,409 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  BriefcaseBusiness,
+  Building2,
+  ChevronRight,
+  FileText,
+  FolderOpen,
+  LayoutDashboard,
+  LogOut,
+  Search,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/internal")({
+  head: () => ({
+    meta: [
+      { title: "Internal Portal | AcadHire" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: InternalPortal,
+});
+
+type ModuleKey = "Overview" | "Candidates" | "Clients" | "Vacancies" | "CV Library" | "Activity";
+
+type OverviewCounts = {
+  candidates: number;
+  vacancies: number;
+  enquiries: number;
+  candidate_documents: number;
+};
+
+type CandidateRecord = {
+  id: string;
+  full_name: string;
+  current_title: string | null;
+  location: string | null;
+  status: string;
+  candidate_documents?: Array<{ id: string; file_name: string; storage_path: string | null }>;
+};
+
+async function internalFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  let session: { access_token: string } | null = null;
+  try {
+    session = (await supabase.auth.getSession()).data.session;
+  } catch {
+    session = null;
+  }
+  const headers = new Headers(init?.headers);
+  if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
+  return fetch(input, { ...init, headers });
+}
+
+const modules: Array<{ label: ModuleKey; icon: typeof LayoutDashboard }> = [
+  { label: "Overview", icon: LayoutDashboard },
+  { label: "Candidates", icon: Users },
+  { label: "Clients", icon: Building2 },
+  { label: "Vacancies", icon: BriefcaseBusiness },
+  { label: "CV Library", icon: FolderOpen },
+  { label: "Activity", icon: Activity },
+];
+
+function InternalPortal() {
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    internalFetch("/api/team/session")
+      .then((response) => response.json())
+      .then((data) => setAuthenticated(data.authenticated === true))
+      .catch(() => setAuthenticated(false))
+      .finally(() => setCheckingSession(false));
+  }, []);
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">
+        Checking secure access…
+      </div>
+    );
+  }
+
+  return authenticated ? (
+    <PortalWorkspace />
+  ) : (
+    <AccessGate onSuccess={() => setAuthenticated(true)} />
+  );
+}
+
+function AccessGate({ onSuccess }: { onSuccess: () => void }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [googleError, setGoogleError] = useState("");
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/team/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!response.ok) {
+        setError("Access could not be verified.");
+        return;
+      }
+      onSuccess();
+    } catch {
+      setError("The portal is temporarily unavailable. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const continueWithGoogle = async () => {
+    setGoogleError("");
+    try {
+      const { error: signInError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/internal` },
+      });
+      if (signInError) setGoogleError("Google Workspace sign-in is not configured yet.");
+    } catch {
+      setGoogleError("Google Workspace sign-in is not configured yet.");
+    }
+  };
+
+  return (
+    <section className="flex min-h-[70vh] items-center justify-center bg-surface px-4 py-16">
+      <Card className="w-full max-w-md overflow-hidden shadow-elegant">
+        <div className="bg-hero-navy px-7 py-8 text-white">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <p className="mt-6 text-xs uppercase tracking-[0.2em] text-white/65">AcadHire internal</p>
+          <h1 className="mt-2 text-2xl font-bold text-white">Recruitment workspace</h1>
+          <p className="mt-2 text-sm text-white/75">
+            Private access for the Director and recruitment team.
+          </p>
+        </div>
+        <form onSubmit={submit} className="space-y-5 p-7">
+          <div>
+            <Label htmlFor="portal-password">Access password</Label>
+            <Input
+              id="portal-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="mt-2"
+              autoFocus
+            />
+            {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+          </div>
+          <Button
+            type="submit"
+            className="w-full bg-navy text-navy-foreground hover:bg-navy/90"
+            disabled={submitting || password.length === 0}
+          >
+            {submitting ? "Checking…" : "Open internal portal"}
+          </Button>
+          <Button type="button" variant="outline" className="w-full" onClick={continueWithGoogle}>
+            Continue with Google Workspace
+          </Button>
+          {googleError && <p className="text-center text-xs text-destructive">{googleError}</p>}
+          <p className="text-center text-xs text-muted-foreground">
+            Google Workspace sign-in and individual roles will replace the shared access gate before
+            production CRM data is connected.
+          </p>
+        </form>
+      </Card>
+    </section>
+  );
+}
+
+function PortalWorkspace() {
+  const [activeModule, setActiveModule] = useState<ModuleKey>("Overview");
+  const [query, setQuery] = useState("");
+  const [counts, setCounts] = useState<OverviewCounts | null>(null);
+  const [databaseConfigured, setDatabaseConfigured] = useState(false);
+  const [candidates, setCandidates] = useState<CandidateRecord[]>([]);
+  const [cvLinks, setCvLinks] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    internalFetch("/api/internal/overview")
+      .then((response) => response.json())
+      .then((data) => {
+        setDatabaseConfigured(data.configured === true);
+        setCounts(data.counts ?? null);
+      })
+      .catch(() => setDatabaseConfigured(false));
+  }, []);
+
+  useEffect(() => {
+    if (activeModule !== "Candidates" && activeModule !== "CV Library") return;
+    const search = query ? `?q=${encodeURIComponent(query)}` : "";
+    internalFetch(`/api/internal/candidates${search}`)
+      .then((response) => response.json())
+      .then((data) => setCandidates(data.candidates ?? []))
+      .catch(() => setCandidates([]));
+  }, [activeModule, query]);
+
+  const openCv = async (documentId: string) => {
+    const existing = cvLinks[documentId];
+    if (existing) {
+      window.open(existing, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const response = await internalFetch(
+      `/api/internal/candidate-document?documentId=${encodeURIComponent(documentId)}`,
+    );
+    const data = await response.json();
+    if (response.ok && data.url) {
+      setCvLinks((links) => ({ ...links, [documentId]: data.url }));
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const stats = [
+    {
+      label: "Candidates",
+      value: counts ? String(counts.candidates) : "—",
+      note: databaseConfigured ? "Live Supabase records" : "Migration pending",
+    },
+    {
+      label: "Vacancies",
+      value: counts ? String(counts.vacancies) : "—",
+      note: databaseConfigured ? "Live Supabase records" : "Migration pending",
+    },
+    {
+      label: "Enquiries",
+      value: counts ? String(counts.enquiries) : "—",
+      note: databaseConfigured ? "Website and Gmail review queue" : "Migration pending",
+    },
+    {
+      label: "CVs stored",
+      value: counts ? String(counts.candidate_documents) : "—",
+      note: databaseConfigured ? "Private document records" : "Migration pending",
+    },
+  ];
+
+  const logout = async () => {
+    await internalFetch("/api/team/logout", { method: "POST" });
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // The cookie logout already completed.
+    }
+    window.location.reload();
+  };
+
+  return (
+    <section className="min-h-[calc(100vh-8rem)] bg-surface py-8 md:py-12">
+      <div className="container-prose">
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-teal">AcadHire internal</p>
+            <h1 className="mt-2 text-3xl font-bold md:text-4xl">Recruitment workspace</h1>
+            <p className="mt-2 max-w-2xl text-sm text-body">
+              One place for candidate records, clients, vacancies, CVs, submissions, interviews,
+              agreements, invoices, and team activity.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/10 px-3 py-1.5 text-xs font-medium text-teal">
+              <ShieldCheck className="h-3.5 w-3.5" /> Internal access
+            </span>
+            <Button variant="ghost" size="sm" onClick={logout}>
+              <LogOut className="h-3.5 w-3.5" /> Log out
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => (
+            <Card key={stat.label} className="p-5">
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              <p className="mt-3 text-3xl font-bold text-foreground">{stat.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{stat.note}</p>
+            </Card>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[220px_1fr]">
+          <Card className="h-fit p-2">
+            <nav aria-label="Portal modules" className="space-y-1">
+              {modules.map(({ label, icon: Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setActiveModule(label)}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${activeModule === label ? "bg-navy text-navy-foreground" : "text-body hover:bg-accent hover:text-accent-foreground"}`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                  <ChevronRight
+                    className={`ml-auto h-3.5 w-3.5 ${activeModule === label ? "opacity-80" : "opacity-0"}`}
+                  />
+                </button>
+              ))}
+            </nav>
+          </Card>
+
+          <div className="space-y-6">
+            <Card className="p-5 md:p-6">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h2 className="text-xl font-bold">{activeModule}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {activeModule === "CV Library"
+                      ? "Private CV files will be linked from the AcadHire Google Drive and searchable here."
+                      : "The database connection is the next step for live records."}
+                  </p>
+                </div>
+                <div className="relative w-full md:w-64">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={`Search ${activeModule.toLowerCase()}…`}
+                    className="pl-9"
+                  />
+                </div>
+              </div>
+            </Card>
+            {candidates.length > 0 &&
+            (activeModule === "Candidates" || activeModule === "CV Library") ? (
+              <Card className="overflow-hidden">
+                <div className="divide-y">
+                  {candidates.map((candidate) => (
+                    <div
+                      key={candidate.id}
+                      className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between"
+                    >
+                      <div>
+                        <p className="font-semibold text-foreground">{candidate.full_name}</p>
+                        <p className="mt-1 text-sm text-body">
+                          {candidate.current_title || "Role not added"}
+                          {candidate.location ? ` · ${candidate.location}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="rounded-full bg-teal/10 px-2.5 py-1 text-teal">
+                          {candidate.status}
+                        </span>
+                        <span>
+                          {candidate.candidate_documents?.length ?? 0} CV/document
+                          {candidate.candidate_documents?.length === 1 ? "" : "s"}
+                        </span>
+                        {candidate.candidate_documents?.[0] && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openCv(candidate.candidate_documents![0].id)}
+                          >
+                            Open CV
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ) : (
+              <Card className="border-dashed p-8 text-center md:p-12">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-teal/10 text-teal">
+                  {activeModule === "Candidates" || activeModule === "Clients" ? (
+                    <Users className="h-5 w-5" />
+                  ) : activeModule === "CV Library" ? (
+                    <FileText className="h-5 w-5" />
+                  ) : (
+                    <BriefcaseBusiness className="h-5 w-5" />
+                  )}
+                </div>
+                <h3 className="mt-5 text-lg font-bold">
+                  {query
+                    ? `No ${activeModule.toLowerCase()} match yet`
+                    : `${activeModule} is ready for data`}
+                </h3>
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-body">
+                  This protected workspace is now in place. The next migration connects Supabase
+                  records, Google Sheets history, Gmail enquiries, and private CV files without
+                  changing the public website.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-muted px-3 py-1.5">
+                    Database schema prepared
+                  </span>
+                  <span className="rounded-full bg-muted px-3 py-1.5">CV metadata supported</span>
+                  <span className="rounded-full bg-muted px-3 py-1.5">Sheets retained</span>
+                </div>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
