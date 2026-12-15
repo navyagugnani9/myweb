@@ -78,6 +78,7 @@ export const Route = createFileRoute("/api/internal/import")({
             name,
             sector: text(bodyValue(row, "Sector", "Organization Type", "industry")),
             city: text(bodyValue(row, "Location", "city")),
+            salary_range: text(bodyValue(row, "Salary budget", "Salary Range", "salary_range")),
             status: "prospect",
             source: text(row.source) ?? "Google Sheets import",
             notes: JSON.stringify({ source_tabs: row.source_tabs ?? [], imported_at: new Date().toISOString(), source_row: row }),

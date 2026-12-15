@@ -46,12 +46,14 @@ type CandidateRecord = {
   experience: string | null;
   location: string | null;
   preferred_locations: string | null;
+  current_salary: string | null;
+  expected_salary: string | null;
   cv_sent_at: string | null;
   last_received_at: string | null;
   status: string;
   candidate_documents?: Array<{ id: string; file_name: string; storage_path: string | null }>;
 };
-type ClientRecord = { id: string; name: string; sector: string | null; city: string | null; status: string };
+type ClientRecord = { id: string; name: string; sector: string | null; city: string | null; salary_range: string | null; status: string };
 
 async function internalFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   let session: { access_token: string } | null = null;
@@ -221,7 +223,7 @@ function PortalWorkspace() {
   useEffect(() => {
     if (activeModule !== "Clients") return;
     internalFetch(`/api/internal/clients${query ? `?q=${encodeURIComponent(query)}` : ""}`)
-      .then((response) => response.json()).then((data) => setClients(data.clients ?? [])).catch(() => setClients([]));
+      .then((response) => response.json()).then((data) => setClients((data.clients ?? []).sort((a: ClientRecord, b: ClientRecord) => Number(b.status === "active") - Number(a.status === "active")))).catch(() => setClients([]));
   }, [activeModule, query]);
 
   const openCv = async (documentId: string) => {
@@ -359,18 +361,18 @@ function PortalWorkspace() {
             </Card>
             {activeModule === "Clients" && clients.length > 0 ? (
               <Card className="overflow-auto">
-                <table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status / stage</th><th className="px-5 py-3">Action</th></tr></thead><tbody className="divide-y">{clients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4"><select aria-label={`Status for ${client.name}`} value={client.status} onChange={(event) => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: event.target.value } : row))} className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm"><option value="prospect">Prospect</option><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option></select></td><td className="px-5 py-4"><Button size="sm" variant="outline" onClick={() => saveClient(client)} disabled={savingClient === client.id}>{savingClient === client.id ? "Saving…" : "Save"}</Button></td></tr>)}</tbody></table>
+                <table className="w-full min-w-[900px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Salary range</th><th className="px-5 py-3">Status / stage</th><th className="px-5 py-3">Action</th></tr></thead><tbody className="divide-y">{clients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4">{client.salary_range || "—"}</td><td className="px-5 py-4"><div className="flex flex-wrap gap-1"><button type="button" onClick={() => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: "prospect" } : row))} className={`rounded-full px-2.5 py-1 text-xs ${client.status === "prospect" ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300" : "bg-muted text-muted-foreground"}`}>Prospect</button><button type="button" onClick={() => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: "active" } : row))} className={`rounded-full px-2.5 py-1 text-xs ${client.status === "active" ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300" : "bg-muted text-muted-foreground"}`}>Active</button><button type="button" onClick={() => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: "paused" } : row))} className={`rounded-full px-2.5 py-1 text-xs ${client.status === "paused" ? "bg-slate-200 text-slate-700 ring-1 ring-slate-300" : "bg-muted text-muted-foreground"}`}>Paused</button><button type="button" onClick={() => setClients((rows) => rows.map((row) => row.id === client.id ? { ...row, status: "closed" } : row))} className={`rounded-full px-2.5 py-1 text-xs ${client.status === "closed" ? "bg-rose-100 text-rose-800 ring-1 ring-rose-300" : "bg-muted text-muted-foreground"}`}>Closed</button></div></td><td className="px-5 py-4"><Button size="sm" variant="outline" onClick={() => saveClient(client)} disabled={savingClient === client.id}>{savingClient === client.id ? "Saving…" : "Save"}</Button></td></tr>)}</tbody></table>
               </Card>
             ) : candidates.length > 0 &&
             (activeModule === "Candidates" || activeModule === "CV Library") ? (
               <Card className="overflow-hidden">
-                <div className="overflow-auto"><table className="w-full min-w-[1180px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Candidate</th><th className="px-5 py-3">Role / organisation</th><th className="px-5 py-3">Experience</th><th className="px-5 py-3">Location / preference</th><th className="px-5 py-3">CV sent</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">CV</th></tr></thead><tbody className="divide-y">
+                <div className="overflow-auto"><table className="w-full min-w-[1400px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Candidate</th><th className="px-5 py-3">Role / organisation</th><th className="px-5 py-3">Experience</th><th className="px-5 py-3">Location / preference</th><th className="px-5 py-3">Current salary</th><th className="px-5 py-3">Expected salary</th><th className="px-5 py-3">CV sent</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">CV</th></tr></thead><tbody className="divide-y">
                   {candidates.map((candidate) => (
                     <tr
                       key={candidate.id}
                       className="hover:bg-muted/30"
                     >
-                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}<br /><span className="text-xs text-muted-foreground">{candidate.current_organisation || "Organisation not added"}</span></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}<br /><span className="text-xs text-muted-foreground">Pref: {candidate.preferred_locations || "—"}</span></td><td className="px-5 py-4">{candidate.cv_sent_at ? new Date(candidate.cv_sent_at).toLocaleDateString("en-IN") : "Not recorded"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
+                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}<br /><span className="text-xs text-muted-foreground">{candidate.current_organisation || "Organisation not added"}</span></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}<br /><span className="text-xs text-muted-foreground">Pref: {candidate.preferred_locations || "—"}</span></td><td className="px-5 py-4">{candidate.current_salary || "—"}</td><td className="px-5 py-4">{candidate.expected_salary || "—"}</td><td className="px-5 py-4">{candidate.cv_sent_at ? new Date(candidate.cv_sent_at).toLocaleDateString("en-IN") : "Not recorded"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
                         {candidate.candidate_documents?.[0] && (
                           <Button
                             variant="outline"
