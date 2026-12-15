@@ -15,12 +15,19 @@ export const Route = createFileRoute("/api/internal/candidate-document")({
 
         const { data, error } = await supabaseAdmin
           .from("candidate_documents" as never)
-          .select("storage_path, file_name")
+          .select("storage_path, file_name, drive_url")
           .eq("id", documentId)
           .single();
-        const document = data as { storage_path: string | null; file_name: string } | null;
-        if (error || !document?.storage_path) {
+        const document = data as { storage_path: string | null; file_name: string; drive_url?: string | null } | null;
+        if (error || !document) {
           return Response.json({ error: "Document not found" }, { status: 404 });
+        }
+
+        if (!document.storage_path && document.drive_url) {
+          return Response.json({ fileName: document.file_name, url: document.drive_url });
+        }
+        if (!document.storage_path) {
+          return Response.json({ error: "Document link unavailable" }, { status: 404 });
         }
 
         const signed = await supabaseAdmin.storage
