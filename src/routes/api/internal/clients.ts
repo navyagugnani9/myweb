@@ -25,6 +25,14 @@ export const Route = createFileRoute("/api/internal/clients")({
         if (error) return Response.json({ error: "Client could not be updated" }, { status: 500 });
         return Response.json({ client: data });
       },
+      POST: async ({ request }) => {
+        if (!(await isAuthenticated(request))) return Response.json({ error: "Not authenticated" }, { status: 401 });
+        const body = (await request.json()) as { name?: string; sector?: string; city?: string; salary_range?: string };
+        if (!body.name?.trim()) return Response.json({ error: "Client name is required" }, { status: 400 });
+        const { data, error } = await supabaseAdmin.from("clients" as never).insert({ name: body.name.trim(), sector: body.sector?.trim() || null, city: body.city?.trim() || null, salary_range: body.salary_range?.trim() || null, status: "prospect", source: "Portal entry" } as never).select("id, name, sector, city, salary_range, status").single();
+        if (error) return Response.json({ error: "Client could not be added" }, { status: 500 });
+        return Response.json({ client: data }, { status: 201 });
+      },
     },
   },
 });
