@@ -30,6 +30,14 @@ function dateValue(value: unknown): string | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
+function clientStatus(value: unknown): "prospect" | "active" | "paused" | "closed" | "not_converted" {
+  const status = text(value)?.toLowerCase() ?? "";
+  if (status.includes("closed") || status.includes("declined") || status.includes("deferred") || status.includes("no current mandate")) return "not_converted";
+  if (status.includes("hold")) return "paused";
+  if (status.includes("ongoing") || status.includes("contract") || status.includes("contacted") || status.includes("hiring")) return "active";
+  return "prospect";
+}
+
 export const Route = createFileRoute("/api/internal/import")({
   server: {
     handlers: {
@@ -79,7 +87,7 @@ export const Route = createFileRoute("/api/internal/import")({
             sector: text(bodyValue(row, "Sector", "Organization Type", "industry")),
             city: text(bodyValue(row, "Location", "city")),
             salary_range: text(bodyValue(row, "Salary budget", "Salary Range", "salary_range")),
-            status: "prospect",
+            status: clientStatus(bodyValue(row, "Status", "status")),
             source: text(row.source) ?? "Google Sheets import",
             notes: JSON.stringify({ source_tabs: row.source_tabs ?? [], imported_at: new Date().toISOString(), source_row: row }),
           };
