@@ -18,12 +18,13 @@ export const Route = createFileRoute("/api/internal/clients")({
       },
       PATCH: async ({ request }) => {
         if (!(await isAuthenticated(request))) return Response.json({ error: "Not authenticated" }, { status: 401 });
-        const body = (await request.json()) as { id?: string; status?: string };
+        const body = (await request.json()) as { id?: string; status?: string; name?: string; sector?: string; city?: string; salary_range?: string };
         const allowed = new Set(["prospect", "active", "paused", "closed", "not_converted"]);
         if (!body.id || !body.status || !allowed.has(body.status)) return Response.json({ error: "Client and valid status are required" }, { status: 400 });
-        const { data, error } = await supabaseAdmin.from("clients" as never).update({ status: body.status, updated_at: new Date().toISOString() } as never).eq("id", body.id).select("id, name, sector, city, salary_range, status").single();
+        const changes = { status: body.status, ...(body.name !== undefined ? { name: body.name.trim() } : {}), ...(body.sector !== undefined ? { sector: body.sector.trim() || null } : {}), ...(body.city !== undefined ? { city: body.city.trim() || null } : {}), ...(body.salary_range !== undefined ? { salary_range: body.salary_range.trim() || null } : {}), updated_at: new Date().toISOString() };
+        const { data, error } = await supabaseAdmin.from("clients" as never).update(changes as never).eq("id", body.id).select("id, name, sector, city, salary_range, status").single();
         if (error) return Response.json({ error: "Client could not be updated" }, { status: 500 });
-        await supabaseAdmin.from("activity_log" as never).insert({ entity_type: "client", entity_id: body.id, action: "status_changed", details: { status: body.status } } as never);
+        await supabaseAdmin.from("activity_log" as never).insert({ entity_type: "client", entity_id: body.id, action: "updated", details: changes } as never);
         return Response.json({ client: data });
       },
       POST: async ({ request }) => {
