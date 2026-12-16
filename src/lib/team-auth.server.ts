@@ -1,6 +1,5 @@
-// Lightweight shared-password gate for internal team tools — no user
-// accounts, just one secret known to AcadHire staff. Not for anything
-// beyond low-stakes internal utilities.
+// Internal team authentication supports Supabase Google Workspace sessions,
+// with the legacy shared password retained only as a fallback.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const COOKIE_NAME = "team_session";
@@ -48,8 +47,13 @@ export async function isAuthenticated(request: Request): Promise<boolean> {
     if (token && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
       const { data } = await supabaseAdmin.auth.getUser(token);
       if (data.user) {
+        const email = data.user.email?.toLowerCase() ?? "";
+        const allowedEmails = (process.env.INTERNAL_ALLOWED_EMAILS ?? "navya@acadhire.co.in,recruitment@acadhire.co.in").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
+        if (!allowedEmails.includes(email)) return false;
+        const role = email === "navya@acadhire.co.in" ? "director" : "recruiter";
         const { data: profile } = await supabaseAdmin
           .from("profiles" as never)
+          .upsert({ id: data.user.id, email, role, is_active: true, updated_at: new Date().toISOString() } as never, { onConflict: "id" })
           .select("id")
           .eq("id", data.user.id)
           .eq("is_active", true)
