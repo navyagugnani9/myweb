@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/internal/candidates")({
         if (!body.full_name?.trim()) return Response.json({ error: "Candidate name is required" }, { status: 400 });
         const { data, error } = await supabaseAdmin.from("candidates" as never).insert({ full_name: body.full_name.trim(), external_id: `portal:${Date.now()}:${body.full_name.trim().toLowerCase()}`, email: body.email?.trim() || null, current_title: body.current_title?.trim() || null, location: body.location?.trim() || null, current_salary: body.current_salary?.trim() || null, expected_salary: body.expected_salary?.trim() || null, source: "Portal entry", status: "new" } as never).select("id, full_name, current_title, current_organisation, experience, location, preferred_locations, current_salary, expected_salary, cv_sent_at, last_received_at, status, source, candidate_documents(id, file_name, storage_path, drive_url)").single();
         if (error) return Response.json({ error: "Candidate could not be added" }, { status: 500 });
+        await supabaseAdmin.from("activity_log" as never).insert({ entity_type: "candidate", entity_id: (data as { id: string }).id, action: "created", details: { name: body.full_name } } as never);
         return Response.json({ candidate: data }, { status: 201 });
       },
     },
