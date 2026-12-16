@@ -27,6 +27,7 @@ import { Route as ApiInternalCandidatesRouteImport } from './routes/api/internal
 import { Route as ApiInternalClientsRouteImport } from './routes/api/internal/clients'
 import { Route as ApiInternalImportRouteImport } from './routes/api/internal/import'
 import { Route as ApiInternalOverviewRouteImport } from './routes/api/internal/overview'
+import { Route as ApiInternalPipelineRouteImport } from './routes/api/internal/pipeline'
 import { Route as ApiInternalVacanciesRouteImport } from './routes/api/internal/vacancies'
 import { Route as ApiPublicFormSubmissionRouteImport } from './routes/api/public/form-submission'
 import { Route as ApiTeamCandidateSearchRouteImport } from './routes/api/team/candidate-search'
@@ -129,6 +130,11 @@ const ApiInternalOverviewRoute = ApiInternalOverviewRouteImport.update({
   path: '/api/internal/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInternalPipelineRoute = ApiInternalPipelineRouteImport.update({
+  id: '/api/internal/pipeline',
+  path: '/api/internal/pipeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalVacanciesRoute = ApiInternalVacanciesRouteImport.update({
   id: '/api/internal/vacancies',
   path: '/api/internal/vacancies',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/pipeline': typeof ApiInternalPipelineRoute
   '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/pipeline': typeof ApiInternalPipelineRoute
   '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/pipeline': typeof ApiInternalPipelineRoute
   '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/pipeline'
     | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/pipeline'
     | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/pipeline'
     | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
@@ -386,6 +398,7 @@ export interface RootRouteChildren {
   ApiInternalClientsRoute: typeof ApiInternalClientsRoute
   ApiInternalImportRoute: typeof ApiInternalImportRoute
   ApiInternalOverviewRoute: typeof ApiInternalOverviewRoute
+  ApiInternalPipelineRoute: typeof ApiInternalPipelineRoute
   ApiInternalVacanciesRoute: typeof ApiInternalVacanciesRoute
   ApiPublicFormSubmissionRoute: typeof ApiPublicFormSubmissionRoute
   ApiTeamCandidateSearchRoute: typeof ApiTeamCandidateSearchRoute
@@ -526,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInternalOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/pipeline': {
+      id: '/api/internal/pipeline'
+      path: '/api/internal/pipeline'
+      fullPath: '/api/internal/pipeline'
+      preLoaderRoute: typeof ApiInternalPipelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/vacancies': {
       id: '/api/internal/vacancies'
       path: '/api/internal/vacancies'
@@ -618,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInternalClientsRoute: ApiInternalClientsRoute,
   ApiInternalImportRoute: ApiInternalImportRoute,
   ApiInternalOverviewRoute: ApiInternalOverviewRoute,
+  ApiInternalPipelineRoute: ApiInternalPipelineRoute,
   ApiInternalVacanciesRoute: ApiInternalVacanciesRoute,
   ApiPublicFormSubmissionRoute: ApiPublicFormSubmissionRoute,
   ApiTeamCandidateSearchRoute: ApiTeamCandidateSearchRoute,
