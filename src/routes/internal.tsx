@@ -44,6 +44,7 @@ type OverviewCounts = {
 type CandidateRecord = {
   id: string;
   full_name: string;
+  email?: string | null;
   current_title: string | null;
   current_organisation: string | null;
   experience: string | null;
@@ -218,6 +219,8 @@ function PortalWorkspace() {
   const [savingClient, setSavingClient] = useState<string | null>(null);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
   const [draftClient, setDraftClient] = useState<ClientRecord | null>(null);
+  const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null);
+  const [draftCandidate, setDraftCandidate] = useState<CandidateRecord | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [savingEntry, setSavingEntry] = useState(false);
   const [newClient, setNewClient] = useState({ name: "", sector: "", city: "", salary_range: "" });
@@ -310,6 +313,16 @@ function PortalWorkspace() {
 
   const beginClientEdit = (client: ClientRecord) => { setEditingClientId(client.id); setDraftClient({ ...client }); };
   const saveClientDetails = async () => { if (!draftClient) return; await saveClient(draftClient); setEditingClientId(null); setDraftClient(null); };
+  const beginCandidateEdit = (candidate: CandidateRecord) => { setEditingCandidateId(candidate.id); setDraftCandidate({ ...candidate }); };
+  const saveCandidateDetails = async () => {
+    if (!draftCandidate) return;
+    const response = await internalFetch("/api/internal/candidates", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draftCandidate) });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.candidate) setCandidates((rows) => rows.map((row) => row.id === draftCandidate.id ? data.candidate : row));
+    setEditingCandidateId(null);
+    setDraftCandidate(null);
+  };
 
   const addEntry = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -530,7 +543,13 @@ function PortalWorkspace() {
                       key={candidate.id}
                       className="hover:bg-muted/30"
                     >
-                      <td className="px-5 py-4 font-semibold">{candidate.full_name}</td><td className="px-5 py-4">{candidate.current_title || "—"}<br /><span className="text-xs text-muted-foreground">{candidate.current_organisation || "Organisation not added"}</span></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}<br /><span className="text-xs text-muted-foreground">Pref: {candidate.preferred_locations || "—"}</span></td><td className="px-5 py-4">{candidate.current_salary || "—"}</td><td className="px-5 py-4">{candidate.expected_salary || "—"}</td><td className="px-5 py-4">{candidate.cv_sent_at ? new Date(candidate.cv_sent_at).toLocaleDateString("en-IN") : "Not recorded"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
+                      {editingCandidateId === candidate.id && draftCandidate ? <>
+                        <td className="px-5 py-4 font-semibold"><div className="space-y-2"><Input value={draftCandidate.full_name} onChange={(event) => setDraftCandidate({ ...draftCandidate, full_name: event.target.value })} /><Button size="sm" onClick={() => void saveCandidateDetails()}>Save</Button></div></td>
+                        <td className="px-5 py-4"><Input value={draftCandidate.current_title || ""} onChange={(event) => setDraftCandidate({ ...draftCandidate, current_title: event.target.value })} /></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4"><Input value={draftCandidate.location || ""} onChange={(event) => setDraftCandidate({ ...draftCandidate, location: event.target.value })} /></td><td className="px-5 py-4"><Input value={draftCandidate.current_salary || ""} onChange={(event) => setDraftCandidate({ ...draftCandidate, current_salary: event.target.value })} /></td><td className="px-5 py-4"><Input value={draftCandidate.expected_salary || ""} onChange={(event) => setDraftCandidate({ ...draftCandidate, expected_salary: event.target.value })} /></td>
+                      </> : <>
+                        <td className="px-5 py-4 font-semibold"><button type="button" className="text-left hover:text-teal" onClick={() => beginCandidateEdit(candidate)} title="Edit candidate">{candidate.full_name}</button></td><td className="px-5 py-4">{candidate.current_title || "—"}<br /><span className="text-xs text-muted-foreground">{candidate.current_organisation || "Organisation not added"}</span></td><td className="px-5 py-4">{candidate.experience || "—"}</td><td className="px-5 py-4">{candidate.location || "—"}<br /><span className="text-xs text-muted-foreground">Pref: {candidate.preferred_locations || "—"}</span></td><td className="px-5 py-4">{candidate.current_salary || "—"}</td><td className="px-5 py-4">{candidate.expected_salary || "—"}</td>
+                      </>}
+                      <td className="px-5 py-4">{candidate.cv_sent_at ? new Date(candidate.cv_sent_at).toLocaleDateString("en-IN") : "Not recorded"}</td><td className="px-5 py-4"><span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{candidate.status}</span></td><td className="px-5 py-4">
                         {candidate.candidate_documents?.[0] && (
                           <Button
                             variant="outline"
