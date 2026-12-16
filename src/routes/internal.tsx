@@ -581,9 +581,9 @@ function PortalWorkspace() {
                     : `${activeModule} is ready for data`}
                 </h3>
                 <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-body">
-                  This protected workspace is now in place. The next migration connects Supabase
-                  records, Google Sheets history, Gmail enquiries, and private CV files without
-                  changing the public website.
+                  {activeModule === "Overview"
+                    ? "Use the modules on the left to manage live clients, candidates, vacancies, CVs, and recruitment workflow records."
+                    : `No ${activeModule.toLowerCase()} records match the current view. Use Add or adjust the search and filter controls.`}
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
                   <span className="rounded-full bg-muted px-3 py-1.5">
