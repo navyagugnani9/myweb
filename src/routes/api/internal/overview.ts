@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { isAuthenticated } from "@/lib/team-auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const tables = ["candidates", "vacancies", "enquiries", "candidate_documents"] as const;
+const tables = ["candidates", "vacancies", "enquiries", "candidate_documents", "applications", "interviews", "activity_log"] as const;
 
 export const Route = createFileRoute("/api/internal/overview")({
   server: {
