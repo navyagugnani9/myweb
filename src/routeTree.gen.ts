@@ -21,11 +21,13 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as TeamCandidateSearchRouteImport } from './routes/team/candidate-search'
+import { Route as ApiInternalActivityRouteImport } from './routes/api/internal/activity'
 import { Route as ApiInternalCandidateDocumentRouteImport } from './routes/api/internal/candidate-document'
 import { Route as ApiInternalCandidatesRouteImport } from './routes/api/internal/candidates'
 import { Route as ApiInternalClientsRouteImport } from './routes/api/internal/clients'
 import { Route as ApiInternalImportRouteImport } from './routes/api/internal/import'
 import { Route as ApiInternalOverviewRouteImport } from './routes/api/internal/overview'
+import { Route as ApiInternalVacanciesRouteImport } from './routes/api/internal/vacancies'
 import { Route as ApiPublicFormSubmissionRouteImport } from './routes/api/public/form-submission'
 import { Route as ApiTeamCandidateSearchRouteImport } from './routes/api/team/candidate-search'
 import { Route as ApiTeamLoginRouteImport } from './routes/api/team/login'
@@ -96,6 +98,11 @@ const TeamCandidateSearchRoute = TeamCandidateSearchRouteImport.update({
   path: '/team/candidate-search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInternalActivityRoute = ApiInternalActivityRouteImport.update({
+  id: '/api/internal/activity',
+  path: '/api/internal/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalCandidateDocumentRoute =
   ApiInternalCandidateDocumentRouteImport.update({
     id: '/api/internal/candidate-document',
@@ -120,6 +127,11 @@ const ApiInternalImportRoute = ApiInternalImportRouteImport.update({
 const ApiInternalOverviewRoute = ApiInternalOverviewRouteImport.update({
   id: '/api/internal/overview',
   path: '/api/internal/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInternalVacanciesRoute = ApiInternalVacanciesRouteImport.update({
+  id: '/api/internal/vacancies',
+  path: '/api/internal/vacancies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFormSubmissionRoute = ApiPublicFormSubmissionRouteImport.update({
@@ -184,11 +196,13 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/activity': typeof ApiInternalActivityRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -212,11 +226,13 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/activity': typeof ApiInternalActivityRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -241,11 +257,13 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/team/candidate-search': typeof TeamCandidateSearchRoute
+  '/api/internal/activity': typeof ApiInternalActivityRoute
   '/api/internal/candidate-document': typeof ApiInternalCandidateDocumentRoute
   '/api/internal/candidates': typeof ApiInternalCandidatesRoute
   '/api/internal/clients': typeof ApiInternalClientsRoute
   '/api/internal/import': typeof ApiInternalImportRoute
   '/api/internal/overview': typeof ApiInternalOverviewRoute
+  '/api/internal/vacancies': typeof ApiInternalVacanciesRoute
   '/api/public/form-submission': typeof ApiPublicFormSubmissionRoute
   '/api/team/candidate-search': typeof ApiTeamCandidateSearchRoute
   '/api/team/login': typeof ApiTeamLoginRoute
@@ -271,11 +289,13 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/activity'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -299,11 +319,13 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/activity'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -327,11 +349,13 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/email/unsubscribe'
     | '/team/candidate-search'
+    | '/api/internal/activity'
     | '/api/internal/candidate-document'
     | '/api/internal/candidates'
     | '/api/internal/clients'
     | '/api/internal/import'
     | '/api/internal/overview'
+    | '/api/internal/vacancies'
     | '/api/public/form-submission'
     | '/api/team/candidate-search'
     | '/api/team/login'
@@ -356,11 +380,13 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   TeamCandidateSearchRoute: typeof TeamCandidateSearchRoute
+  ApiInternalActivityRoute: typeof ApiInternalActivityRoute
   ApiInternalCandidateDocumentRoute: typeof ApiInternalCandidateDocumentRoute
   ApiInternalCandidatesRoute: typeof ApiInternalCandidatesRoute
   ApiInternalClientsRoute: typeof ApiInternalClientsRoute
   ApiInternalImportRoute: typeof ApiInternalImportRoute
   ApiInternalOverviewRoute: typeof ApiInternalOverviewRoute
+  ApiInternalVacanciesRoute: typeof ApiInternalVacanciesRoute
   ApiPublicFormSubmissionRoute: typeof ApiPublicFormSubmissionRoute
   ApiTeamCandidateSearchRoute: typeof ApiTeamCandidateSearchRoute
   ApiTeamLoginRoute: typeof ApiTeamLoginRoute
@@ -458,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamCandidateSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/activity': {
+      id: '/api/internal/activity'
+      path: '/api/internal/activity'
+      fullPath: '/api/internal/activity'
+      preLoaderRoute: typeof ApiInternalActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/candidate-document': {
       id: '/api/internal/candidate-document'
       path: '/api/internal/candidate-document'
@@ -491,6 +524,13 @@ declare module '@tanstack/react-router' {
       path: '/api/internal/overview'
       fullPath: '/api/internal/overview'
       preLoaderRoute: typeof ApiInternalOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/internal/vacancies': {
+      id: '/api/internal/vacancies'
+      path: '/api/internal/vacancies'
+      fullPath: '/api/internal/vacancies'
+      preLoaderRoute: typeof ApiInternalVacanciesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/form-submission': {
@@ -572,11 +612,13 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   TeamCandidateSearchRoute: TeamCandidateSearchRoute,
+  ApiInternalActivityRoute: ApiInternalActivityRoute,
   ApiInternalCandidateDocumentRoute: ApiInternalCandidateDocumentRoute,
   ApiInternalCandidatesRoute: ApiInternalCandidatesRoute,
   ApiInternalClientsRoute: ApiInternalClientsRoute,
   ApiInternalImportRoute: ApiInternalImportRoute,
   ApiInternalOverviewRoute: ApiInternalOverviewRoute,
+  ApiInternalVacanciesRoute: ApiInternalVacanciesRoute,
   ApiPublicFormSubmissionRoute: ApiPublicFormSubmissionRoute,
   ApiTeamCandidateSearchRoute: ApiTeamCandidateSearchRoute,
   ApiTeamLoginRoute: ApiTeamLoginRoute,
