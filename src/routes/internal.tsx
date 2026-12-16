@@ -384,6 +384,21 @@ function PortalWorkspace() {
       value: counts ? String(counts.candidate_documents) : "—",
       note: databaseConfigured ? "Private document records" : "Migration pending",
     },
+    {
+      label: "Submissions",
+      value: counts ? String(counts.applications ?? 0) : "—",
+      note: databaseConfigured ? "Candidate-to-vacancy pipeline" : "Migration pending",
+    },
+    {
+      label: "Interviews",
+      value: counts ? String(counts.interviews ?? 0) : "—",
+      note: databaseConfigured ? "Scheduled and completed rounds" : "Migration pending",
+    },
+    {
+      label: "Activity events",
+      value: counts ? String(counts.activity_log ?? 0) : "—",
+      note: databaseConfigured ? "Recent team history" : "Migration pending",
+    },
   ];
 
   const logout = async () => {
@@ -459,9 +474,17 @@ function PortalWorkspace() {
                 <div>
                   <h2 className="text-xl font-bold">{activeModule}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {activeModule === "CV Library"
-                      ? "Private CV files will be linked from the AcadHire Google Drive and searchable here."
-                      : "The database connection is the next step for live records."}
+                    {activeModule === "Overview"
+                      ? "Live recruitment pipeline summary from the central AcadHire database."
+                      : activeModule === "Clients"
+                        ? "Click a client name to edit details; stage changes save immediately."
+                        : activeModule === "Candidates"
+                          ? "Search candidate records, salary expectations, locations, and linked CVs."
+                          : activeModule === "CV Library"
+                            ? "Private CV files are linked from AcadHire Drive and searchable here."
+                            : activeModule === "Activity"
+                              ? "A chronological audit trail of portal changes and recruitment events."
+                              : "Manage live recruitment records in one connected workspace."}
                   </p>
                 </div>
                 <div className="flex w-full gap-2 md:w-auto">
