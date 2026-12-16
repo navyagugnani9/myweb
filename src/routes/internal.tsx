@@ -36,6 +36,9 @@ type OverviewCounts = {
   vacancies: number;
   enquiries: number;
   candidate_documents: number;
+  applications?: number;
+  interviews?: number;
+  activity_log?: number;
 };
 
 type CandidateRecord = {
@@ -54,6 +57,8 @@ type CandidateRecord = {
   candidate_documents?: Array<{ id: string; file_name: string; storage_path: string | null }>;
 };
 type ClientRecord = { id: string; name: string; sector: string | null; city: string | null; salary_range: string | null; status: string };
+type VacancyRecord = { id: string; title: string; department: string | null; location: string | null; employment_type: string | null; salary_range: string | null; status: string; priority: string; opened_at: string | null; client_id: string | null; clients?: { name?: string } | null };
+type ActivityRecord = { id: string; entity_type: string; entity_id: string | null; action: string; details: Record<string, string> | null; created_at: string };
 
 async function internalFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   let session: { access_token: string } | null = null;
@@ -201,11 +206,14 @@ function PortalWorkspace() {
   const [candidates, setCandidates] = useState<CandidateRecord[]>([]);
   const [cvLinks, setCvLinks] = useState<Record<string, string>>({});
   const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [vacancies, setVacancies] = useState<VacancyRecord[]>([]);
+  const [activity, setActivity] = useState<ActivityRecord[]>([]);
   const [savingClient, setSavingClient] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [savingEntry, setSavingEntry] = useState(false);
   const [newClient, setNewClient] = useState({ name: "", sector: "", city: "", salary_range: "" });
   const [newCandidate, setNewCandidate] = useState({ full_name: "", email: "", current_title: "", location: "", current_salary: "", expected_salary: "" });
+  const [newVacancy, setNewVacancy] = useState({ title: "", department: "", location: "", employment_type: "", salary_range: "" });
   const visibleClients = clientFilter === "all" ? clients : clients.filter((client) => client.status === clientFilter);
   const visibleCandidates = candidateFilter === "all" ? candidates : candidates.filter((candidate) => candidate.status === candidateFilter);
 
@@ -227,6 +235,16 @@ function PortalWorkspace() {
       .then((data) => setCandidates(data.candidates ?? []))
       .catch(() => setCandidates([]));
   }, [activeModule, query]);
+
+  useEffect(() => {
+    if (activeModule !== "Vacancies") return;
+    internalFetch(`/api/internal/vacancies${query ? `?q=${encodeURIComponent(query)}` : ""}`).then((response) => response.json()).then((data) => setVacancies(data.vacancies ?? [])).catch(() => setVacancies([]));
+  }, [activeModule, query]);
+
+  useEffect(() => {
+    if (activeModule !== "Activity") return;
+    internalFetch("/api/internal/activity").then((response) => response.json()).then((data) => setActivity(data.activity ?? [])).catch(() => setActivity([]));
+  }, [activeModule]);
 
   useEffect(() => {
     if (activeModule !== "Clients") return;
@@ -270,6 +288,19 @@ function PortalWorkspace() {
       const data = await response.json();
       if (isClient) { setClients((rows) => [data.client, ...rows]); setNewClient({ name: "", sector: "", city: "", salary_range: "" }); }
       else { setCandidates((rows) => [data.candidate, ...rows]); setNewCandidate({ full_name: "", email: "", current_title: "", location: "", current_salary: "", expected_salary: "" }); }
+      setShowAddForm(false);
+    } finally { setSavingEntry(false); }
+  };
+
+  const addVacancy = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSavingEntry(true);
+    try {
+      const response = await internalFetch("/api/internal/vacancies", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newVacancy) });
+      if (!response.ok) throw new Error("save failed");
+      const data = await response.json();
+      setVacancies((rows) => [data.vacancy, ...rows]);
+      setNewVacancy({ title: "", department: "", location: "", employment_type: "", salary_range: "" });
       setShowAddForm(false);
     } finally { setSavingEntry(false); }
   };
@@ -385,17 +416,24 @@ function PortalWorkspace() {
                     className="pl-9"
                   />
                 </div>
-                {(activeModule === "Clients" || activeModule === "Candidates") && <Button size="sm" onClick={() => setShowAddForm((value) => !value)}>{showAddForm ? "Close" : `Add ${activeModule === "Clients" ? "client" : "candidate"}`}</Button>}
+                {(activeModule === "Clients" || activeModule === "Candidates" || activeModule === "Vacancies") && <Button size="sm" onClick={() => setShowAddForm((value) => !value)}>{showAddForm ? "Close" : `Add ${activeModule === "Clients" ? "client" : activeModule === "Candidates" ? "candidate" : "vacancy"}`}</Button>}
                 {activeModule === "Clients" && <select aria-label="Filter clients by stage" value={clientFilter} onChange={(event) => setClientFilter(event.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm"><option value="all">All client stages</option><option value="active">Active</option><option value="prospect">Prospects</option><option value="paused">Paused</option><option value="not_converted">Not converted leads</option><option value="closed">Closed</option></select>}
                 {activeModule === "Candidates" && <select aria-label="Filter candidates by status" value={candidateFilter} onChange={(event) => setCandidateFilter(event.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm"><option value="all">All candidate statuses</option><option value="new">New</option><option value="screening">Screening</option><option value="active">Active</option><option value="placed">Placed</option><option value="on_hold">On hold</option><option value="inactive">Inactive</option></select>}
                 </div>
               </div>
             </Card>
+            {showAddForm && activeModule === "Vacancies" && <Card className="border-teal/30 bg-teal/[0.03] p-4"><form onSubmit={addVacancy} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><Input required placeholder="Role title" value={newVacancy.title} onChange={(e) => setNewVacancy({ ...newVacancy, title: e.target.value })} /><Input placeholder="Department" value={newVacancy.department} onChange={(e) => setNewVacancy({ ...newVacancy, department: e.target.value })} /><Input placeholder="Location" value={newVacancy.location} onChange={(e) => setNewVacancy({ ...newVacancy, location: e.target.value })} /><Input placeholder="Employment type" value={newVacancy.employment_type} onChange={(e) => setNewVacancy({ ...newVacancy, employment_type: e.target.value })} /><Input placeholder="Salary range" value={newVacancy.salary_range} onChange={(e) => setNewVacancy({ ...newVacancy, salary_range: e.target.value })} /><div className="sm:col-span-2 lg:col-span-5"><Button type="submit" size="sm" disabled={savingEntry}>{savingEntry ? "Saving…" : "Save vacancy"}</Button></div></form></Card>}
             {showAddForm && (activeModule === "Clients" || activeModule === "Candidates") && <Card className="border-teal/30 bg-teal/[0.03] p-4"><form onSubmit={addEntry} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{activeModule === "Clients" ? <><Input required placeholder="Client name" value={newClient.name} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} /><Input placeholder="Sector" value={newClient.sector} onChange={(e) => setNewClient({ ...newClient, sector: e.target.value })} /><Input placeholder="Location" value={newClient.city} onChange={(e) => setNewClient({ ...newClient, city: e.target.value })} /><Input placeholder="Salary range" value={newClient.salary_range} onChange={(e) => setNewClient({ ...newClient, salary_range: e.target.value })} /></> : <><Input required placeholder="Candidate name" value={newCandidate.full_name} onChange={(e) => setNewCandidate({ ...newCandidate, full_name: e.target.value })} /><Input placeholder="Email" type="email" value={newCandidate.email} onChange={(e) => setNewCandidate({ ...newCandidate, email: e.target.value })} /><Input placeholder="Role / title" value={newCandidate.current_title} onChange={(e) => setNewCandidate({ ...newCandidate, current_title: e.target.value })} /><Input placeholder="Location" value={newCandidate.location} onChange={(e) => setNewCandidate({ ...newCandidate, location: e.target.value })} /><Input placeholder="Current salary" value={newCandidate.current_salary} onChange={(e) => setNewCandidate({ ...newCandidate, current_salary: e.target.value })} /><Input placeholder="Expected salary" value={newCandidate.expected_salary} onChange={(e) => setNewCandidate({ ...newCandidate, expected_salary: e.target.value })} /></>}<div className="sm:col-span-2 lg:col-span-4"><Button type="submit" size="sm" disabled={savingEntry}>{savingEntry ? "Saving…" : `Save ${activeModule === "Clients" ? "client" : "candidate"}`}</Button></div></form></Card>}
             {activeModule === "Clients" && visibleClients.length > 0 ? (
               <Card className="max-h-[calc(100vh-18rem)] overflow-auto [&_table]:w-full [&_table]:min-w-0 [&_table]:table-fixed [&_table]:text-xs [&_th]:break-words [&_td]:break-words [&_th]:px-2 [&_td]:px-2 [&_th]:py-2 [&_td]:py-2">
                 <table className="w-full min-w-[1040px] text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3">Client</th><th className="px-5 py-3">Sector</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Salary range</th><th className="px-5 py-3">Status / stage</th></tr></thead><tbody className="divide-y">{visibleClients.map((client) => <tr key={client.id} className="hover:bg-muted/30"><td className="px-5 py-4 font-semibold">{client.name}</td><td className="px-5 py-4">{client.sector || "Not classified"}</td><td className="px-5 py-4">{client.city || "—"}</td><td className="px-5 py-4">{client.salary_range || "—"}</td><td className="px-5 py-4"><select aria-label={`Stage for ${client.name}`} value={client.status} onChange={(event) => { const updatedClient = { ...client, status: event.target.value }; setClients((rows) => rows.map((row) => row.id === client.id ? updatedClient : row)); void saveClient(updatedClient); }} disabled={savingClient === client.id} className={`h-9 w-full rounded-md border px-2 text-xs font-medium ${client.status === "active" ? "border-emerald-300 bg-emerald-50 text-emerald-800" : client.status === "not_converted" ? "border-violet-300 bg-violet-50 text-violet-800" : client.status === "paused" ? "border-slate-300 bg-slate-50 text-slate-700" : client.status === "closed" ? "border-rose-300 bg-rose-50 text-rose-800" : "border-amber-300 bg-amber-50 text-amber-800"}`}><option value="prospect">Prospect</option><option value="active">Active</option><option value="paused">Paused</option><option value="not_converted">Not converted</option><option value="closed">Closed</option></select></td></tr>)}</tbody></table>
               </Card>
+            ) : activeModule === "Vacancies" && vacancies.length > 0 ? (
+              <Card className="max-h-[calc(100vh-18rem)] overflow-auto [&_table]:w-full [&_table]:min-w-0 [&_table]:table-fixed [&_th]:break-words [&_td]:break-words [&_th]:px-2 [&_td]:px-2 [&_th]:py-2 [&_td]:py-2">
+                <table className="w-full text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th>Role</th><th>Client</th><th>Location</th><th>Salary</th><th>Status</th></tr></thead><tbody className="divide-y">{vacancies.map((vacancy) => <tr key={vacancy.id}><td className="font-semibold">{vacancy.title}<span className="block text-xs font-normal text-muted-foreground">{vacancy.department || vacancy.employment_type || "Role details pending"}</span></td><td>{vacancy.clients?.name || "Unassigned"}</td><td>{vacancy.location || "—"}</td><td>{vacancy.salary_range || "—"}</td><td><select aria-label={`Status for ${vacancy.title}`} value={vacancy.status} onChange={async (event) => { const status = event.target.value; setVacancies((rows) => rows.map((row) => row.id === vacancy.id ? { ...row, status } : row)); await internalFetch("/api/internal/vacancies", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: vacancy.id, status, priority: vacancy.priority }) }); }} className="h-9 rounded-md border bg-background px-2 text-xs"><option value="draft">Draft</option><option value="open">Open</option><option value="on_hold">On hold</option><option value="closed">Closed</option><option value="filled">Filled</option></select></td></tr>)}</tbody></table>
+              </Card>
+            ) : activeModule === "Activity" && activity.length > 0 ? (
+              <Card className="overflow-auto"><table className="w-full text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th>Date</th><th>Area</th><th>Action</th><th>Details</th></tr></thead><tbody className="divide-y">{activity.map((item) => <tr key={item.id}><td>{new Date(item.created_at).toLocaleString("en-IN")}</td><td className="capitalize">{item.entity_type}</td><td>{item.action.replaceAll("_", " ")}</td><td>{item.details ? Object.entries(item.details).map(([key, value]) => `${key}: ${value}`).join(" · ") : "—"}</td></tr>)}</tbody></table></Card>
             ) : visibleCandidates.length > 0 &&
             (activeModule === "Candidates" || activeModule === "CV Library") ? (
               <Card className="max-h-[calc(100vh-18rem)] overflow-auto [&_table]:w-full [&_table]:min-w-0 [&_table]:table-fixed [&_table]:text-xs [&_th]:break-words [&_td]:break-words [&_th]:px-2 [&_td]:px-2 [&_th]:py-2 [&_td]:py-2">
