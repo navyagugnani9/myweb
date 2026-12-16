@@ -29,7 +29,7 @@ export const Route = createFileRoute("/internal")({
   component: InternalPortal,
 });
 
-type ModuleKey = "Overview" | "Candidates" | "Clients" | "Vacancies" | "CV Library" | "Activity";
+type ModuleKey = "Overview" | "Candidates" | "Clients" | "Vacancies" | "Submissions" | "Interviews" | "Agreements" | "Invoices" | "CV Library" | "Activity";
 
 type OverviewCounts = {
   candidates: number;
@@ -59,6 +59,7 @@ type CandidateRecord = {
 type ClientRecord = { id: string; name: string; sector: string | null; city: string | null; salary_range: string | null; status: string };
 type VacancyRecord = { id: string; title: string; department: string | null; location: string | null; employment_type: string | null; salary_range: string | null; status: string; priority: string; opened_at: string | null; client_id: string | null; clients?: { name?: string } | null };
 type ActivityRecord = { id: string; entity_type: string; entity_id: string | null; action: string; details: Record<string, string> | null; created_at: string };
+type PipelineRecord = { id: string; status?: string; stage?: string; notes?: string | null; feedback?: string | null; submitted_at?: string | null; scheduled_at?: string | null; interviewer?: string | null; signed_at?: string | null; agreement_type?: string; invoice_number?: string | null; amount?: number | null; currency?: string; due_on?: string | null; vacancies?: { title?: string; clients?: { name?: string } | null } | null; candidates?: { full_name?: string; current_title?: string | null } | null; applications?: { vacancies?: { title?: string } | null; candidates?: { full_name?: string } | null } | null; clients?: { name?: string } | null };
 
 async function internalFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   let session: { access_token: string } | null = null;
@@ -77,6 +78,10 @@ const modules: Array<{ label: ModuleKey; icon: typeof LayoutDashboard }> = [
   { label: "Candidates", icon: Users },
   { label: "Clients", icon: Building2 },
   { label: "Vacancies", icon: BriefcaseBusiness },
+  { label: "Submissions", icon: FileText },
+  { label: "Interviews", icon: Activity },
+  { label: "Agreements", icon: ShieldCheck },
+  { label: "Invoices", icon: BriefcaseBusiness },
   { label: "CV Library", icon: FolderOpen },
   { label: "Activity", icon: Activity },
 ];
@@ -208,6 +213,7 @@ function PortalWorkspace() {
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [vacancies, setVacancies] = useState<VacancyRecord[]>([]);
   const [activity, setActivity] = useState<ActivityRecord[]>([]);
+  const [pipeline, setPipeline] = useState<PipelineRecord[]>([]);
   const [savingClient, setSavingClient] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [savingEntry, setSavingEntry] = useState(false);
@@ -244,6 +250,12 @@ function PortalWorkspace() {
   useEffect(() => {
     if (activeModule !== "Activity") return;
     internalFetch("/api/internal/activity").then((response) => response.json()).then((data) => setActivity(data.activity ?? [])).catch(() => setActivity([]));
+  }, [activeModule]);
+
+  useEffect(() => {
+    const resource = activeModule === "Submissions" ? "applications" : activeModule.toLowerCase();
+    if (!["applications", "interviews", "agreements", "invoices"].includes(resource)) return;
+    internalFetch(`/api/internal/pipeline?resource=${resource}`).then((response) => response.json()).then((data) => setPipeline(data.items ?? [])).catch(() => setPipeline([]));
   }, [activeModule]);
 
   useEffect(() => {
@@ -434,6 +446,8 @@ function PortalWorkspace() {
               </Card>
             ) : activeModule === "Activity" && activity.length > 0 ? (
               <Card className="overflow-auto"><table className="w-full text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr><th>Date</th><th>Area</th><th>Action</th><th>Details</th></tr></thead><tbody className="divide-y">{activity.map((item) => <tr key={item.id}><td>{new Date(item.created_at).toLocaleString("en-IN")}</td><td className="capitalize">{item.entity_type}</td><td>{item.action.replaceAll("_", " ")}</td><td>{item.details ? Object.entries(item.details).map(([key, value]) => `${key}: ${value}`).join(" · ") : "—"}</td></tr>)}</tbody></table></Card>
+            ) : ["Submissions", "Interviews", "Agreements", "Invoices"].includes(activeModule) && pipeline.length > 0 ? (
+              <Card className="overflow-auto"><table className="w-full text-left text-sm"><thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground"><tr>{activeModule === "Submissions" ? <><th>Candidate</th><th>Role</th><th>Client</th><th>Stage</th><th>Submitted</th></> : activeModule === "Interviews" ? <><th>Candidate</th><th>Role</th><th>Date</th><th>Interviewer</th><th>Status</th></> : activeModule === "Agreements" ? <><th>Agreement</th><th>Client</th><th>Role</th><th>Status</th><th>Signed</th></> : <><th>Invoice</th><th>Client</th><th>Amount</th><th>Due</th><th>Status</th></>}</tr></thead><tbody className="divide-y">{pipeline.map((item) => <tr key={item.id}>{activeModule === "Submissions" ? <><td>{item.candidates?.full_name || "—"}</td><td>{item.vacancies?.title || "—"}</td><td>{item.vacancies?.clients?.name || "—"}</td><td><select aria-label="Submission stage" value={item.stage} onChange={async (event) => { const stage = event.target.value; setPipeline((rows) => rows.map((row) => row.id === item.id ? { ...row, stage } : row)); await internalFetch("/api/internal/pipeline", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resource: "applications", id: item.id, status: stage }) }); }} className="h-8 rounded-md border bg-background px-2 text-xs"><option value="identified">Identified</option><option value="screening">Screening</option><option value="submitted">Submitted</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offer">Offer</option><option value="joined">Joined</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option></select></td><td>{item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("en-IN") : "—"}</td></> : activeModule === "Interviews" ? <><td>{item.applications?.candidates?.full_name || "—"}</td><td>{item.applications?.vacancies?.title || "—"}</td><td>{item.scheduled_at ? new Date(item.scheduled_at).toLocaleString("en-IN") : "Not scheduled"}</td><td>{item.interviewer || "—"}</td><td>{item.status || "—"}</td></> : activeModule === "Agreements" ? <><td>{item.agreement_type}</td><td>{item.clients?.name || "—"}</td><td>{item.vacancies?.title || "—"}</td><td>{item.status}</td><td>{item.signed_at ? new Date(item.signed_at).toLocaleDateString("en-IN") : "—"}</td></> : <><td>{item.invoice_number || "Unnumbered"}</td><td>{item.clients?.name || "—"}</td><td>{item.amount != null ? `${item.currency || "INR"} ${item.amount}` : "—"}</td><td>{item.due_on || "—"}</td><td>{item.status}</td></>}</tr>)}</tbody></table></Card>
             ) : visibleCandidates.length > 0 &&
             (activeModule === "Candidates" || activeModule === "CV Library") ? (
               <Card className="max-h-[calc(100vh-18rem)] overflow-auto [&_table]:w-full [&_table]:min-w-0 [&_table]:table-fixed [&_table]:text-xs [&_th]:break-words [&_td]:break-words [&_th]:px-2 [&_td]:px-2 [&_th]:py-2 [&_td]:py-2">
